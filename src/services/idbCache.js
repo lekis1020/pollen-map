@@ -16,10 +16,18 @@ function open() {
   });
 }
 
+async function withDb(run) {
+  const db = await open();
+  try {
+    return await new Promise((resolve) => run(db, resolve));
+  } finally {
+    db.close();
+  }
+}
+
 export async function idbGet(key, ttlMs) {
   try {
-    const db = await open();
-    return new Promise((resolve) => {
+    return await withDb((db, resolve) => {
       const tx = db.transaction(STORE_NAME, 'readonly');
       const store = tx.objectStore(STORE_NAME);
       const req = store.get(key);
@@ -33,6 +41,7 @@ export async function idbGet(key, ttlMs) {
         }
       };
       req.onerror = () => resolve(null);
+      tx.onabort = () => resolve(null);
     });
   } catch {
     return null;
@@ -41,13 +50,13 @@ export async function idbGet(key, ttlMs) {
 
 export async function idbSet(key, data) {
   try {
-    const db = await open();
-    return new Promise((resolve) => {
+    return await withDb((db, resolve) => {
       const tx = db.transaction(STORE_NAME, 'readwrite');
       const store = tx.objectStore(STORE_NAME);
       store.put({ data, timestamp: Date.now() }, key);
       tx.oncomplete = () => resolve(true);
       tx.onerror = () => resolve(false);
+      tx.onabort = () => resolve(false);
     });
   } catch {
     return false;
