@@ -1519,6 +1519,8 @@ const EXACT_INDEX = (() => {
   return map;
 })();
 
+const matchCache = new Map();
+
 // 단일 수종명에 대해 3단계로 매칭한다.
 //   1. 정규화 후 정확 매칭 (exact)   — 축약형·오타를 흡수한다
 //   2. 기존 부분일치 폴백 (inferred) — 대왕참나무→참나무 같은 케이스 보존
@@ -1530,6 +1532,15 @@ const EXACT_INDEX = (() => {
 export function getAllergenMatch(speciesName) {
   if (!speciesName) return { info: null, matchType: 'none' };
 
+  let match = matchCache.get(speciesName);
+  if (!match) {
+    match = findAllergenMatch(speciesName);
+    matchCache.set(speciesName, match);
+  }
+  return match;
+}
+
+function findAllergenMatch(speciesName) {
   const { species } = canonicalizeSpecies(speciesName);
   const candidates = species.length > 0 ? species : [String(speciesName).trim()];
 
