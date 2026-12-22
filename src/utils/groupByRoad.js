@@ -96,8 +96,9 @@ export function groupByRoadSpecies(items, { minGroupSize = 3, maxGapMeters = 80 
       polylines.push({
         id: `pl_${key}_${first.id}`,
         path: seg.map((s) => ({ lat: s.latitude, lng: s.longitude })),
-        count: seg.length,
+        count: seg.reduce((sum, s) => sum + (s.treeCount || s.plantCount || 0), 0),
         species: first.species,
+        speciesList: first.speciesList,
         roadName: first.roadName,
         city: first.city,
         district: first.district,

@@ -245,3 +245,15 @@ describe('DB 불변식', () => {
     expect(conflicts).toEqual([]);
   });
 });
+
+describe('반복 조회', () => {
+  it.each([
+    ['은행나무', 'exact'],
+    ['대왕참나무길', 'inferred'],
+    ['없는수종명', 'none'],
+  ])('%s를 다시 조회해도 같은 %s 결과를 준다', (name, matchType) => {
+    const first = getAllergenMatch(name);
+    expect(first.matchType).toBe(matchType);
+    expect(getAllergenMatch(name)).toBe(first);
+  });
+});
